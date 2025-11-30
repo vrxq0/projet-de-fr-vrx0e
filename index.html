@@ -1,0 +1,3623 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Psychologie -- Expérience Interactive Avancée</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --bg: #05040A;
+            --card: rgba(15, 12, 36, 0.8);
+            --accent: #00C6FF;
+            --muted: #9fb4bf;
+            --glow: #00C6FF;
+            --secondary: #6B00B6;
+            --tertiary: #FF3FAF;
+            --gold: #D4AF37;
+            --particle-color-1: rgba(0, 198, 255, 0.5);
+            --particle-color-2: rgba(107, 0, 182, 0.5);
+            --particle-color-3: rgba(255, 63, 175, 0.5);
+        }
+        
+        * {
+            box-sizing: border-box;
+            font-family: "Poppins", "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #05040A 0%, #0D0A1A 50%, #1A0F2E 100%);
+            color: #e9f8fb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* خلفية المجرة */
+        
+        .galaxy-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            background: radial-gradient(circle at 20% 30%, rgba(107, 0, 182, 0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(255, 63, 175, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(0, 198, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 60% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+        }
+        /* تأثير Matrix خفيف */
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            opacity: 0.03;
+            filter: blur(0.3px);
+        }
+        
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            width: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: rgba(0, 198, 255, 0.4);
+            text-shadow: 0 0 3px rgba(0, 198, 255, 0.3);
+            animation: matrixFall linear infinite;
+        }
+        
+        .matrix-char {
+            margin: 1px 0;
+            transition: color 0.3s;
+        }
+        
+        .matrix-char:nth-child(odd) {
+            color: rgba(107, 0, 182, 0.4);
+            text-shadow: 0 0 3px rgba(107, 0, 182, 0.3);
+        }
+        
+        .matrix-char:nth-child(3n) {
+            color: rgba(255, 63, 175, 0.4);
+            text-shadow: 0 0 3px rgba(255, 63, 175, 0.3);
+        }
+        /* مجسمات DNA */
+        
+        .dna-particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .dna-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 198, 255, 0.7);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+            animation: dnaFloat 20s infinite linear;
+        }
+        
+        .dna-particle:nth-child(2n) {
+            background: rgba(0, 198, 255, 0.7);
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+            animation-duration: 25s;
+            animation-delay: -7s;
+        }
+        
+        .dna-particle:nth-child(3n) {
+            background: rgba(0, 198, 255, 0.7);
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+            animation-duration: 30s;
+            animation-delay: -12s;
+        }
+        
+        @keyframes matrixFall {
+            0% {
+                transform: translateY(-100%);
+            }
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+        
+        @keyframes dnaFloat {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .stage {
+            width: 100%;
+            max-width: 980px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .centered {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-50px);
+            animation: dropFade 1s forwards;
+            background: linear-gradient(90deg, #00C6FF, #6B00B6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 198, 255, 0.3);
+            position: relative;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        h1::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #00C6FF, #6B00B6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            z-index: -1;
+            filter: blur(15px);
+            opacity: 0.7;
+        }
+        
+        .welcome-message {
+            color: var(--muted);
+            font-size: 1.3rem;
+            text-align: center;
+            margin: 0;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: dropFade 1s forwards;
+            animation-delay: 0.4s;
+            font-weight: 500;
+        }
+        
+        .lead {
+            color: var(--muted);
+            margin: 0;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-30px);
+            animation: dropFade 1s forwards;
+            animation-delay: 0.3s;
+            font-size: 1.2rem;
+            max-width: 80%;
+            line-height: 1.6;
+            transition: all 0.5s ease;
+            font-weight: 400;
+        }
+        
+        .start-btn {
+            margin-top: 18px;
+            padding: 16px 32px;
+            border-radius: 50px;
+            border: 0;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(3, 10, 18, 0.6), 0 0 0 0 rgba(0, 198, 255, 0.7);
+            transition: transform .3s, box-shadow .3s;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: dropFade 1s forwards;
+            animation-delay: 0.6s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+        
+        .start-btn:hover,
+        .start-btn:focus {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(3, 10, 18, 0.8), 0 0 0 10px rgba(0, 198, 255, 0);
+            outline: none;
+        }
+        
+        .start-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .start-btn:hover::after {
+            transform: translateX(100%);
+            transition: transform 0.6s;
+        }
+        
+        .start-btn::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        
+        .start-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .board {
+            margin-top: 26px;
+            display: none;
+            gap: 14px;
+            align-items: stretch;
+            position: relative;
+            width: 100%;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            position: relative;
+        }
+        
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(3, 10, 18, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all .6s cubic-bezier(.2, .9, .3, 1);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            min-height: 220px;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card.show {
+            opacity: 1;
+            transform: none;
+            box-shadow: 0 0 20px var(--glow);
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 198, 255, 0.2) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        
+        .card.show::before {
+            opacity: 1;
+        }
+        
+        .card:hover,
+        .card:focus {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 15px 40px var(--glow);
+            outline: none;
+        }
+        
+        .card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .card:hover::after {
+            left: 100%;
+        }
+        
+        .card:nth-child(1) {
+            --glow: var(--accent);
+        }
+        
+        .card:nth-child(1)::before {
+            background: radial-gradient(circle, rgba(0, 198, 255, 0.2) 0%, transparent 60%);
+        }
+        
+        .card:nth-child(2) {
+            --glow: var(--secondary);
+        }
+        
+        .card:nth-child(2)::before {
+            background: radial-gradient(circle, rgba(107, 0, 182, 0.2) 0%, transparent 60%);
+        }
+        
+        .card:nth-child(3) {
+            --glow: var(--tertiary);
+        }
+        
+        .card:nth-child(3)::before {
+            background: radial-gradient(circle, rgba(255, 63, 175, 0.2) 0%, transparent 60%);
+        }
+        
+        .card:nth-child(4) {
+            --glow: var(--gold);
+        }
+        
+        .card:nth-child(4)::before {
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 60%);
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--glow);
+            margin-bottom: 6px;
+            text-shadow: 0 0 10px rgba(0, 198, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-excerpt {
+            color: var(--muted);
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+            font-weight: 400;
+        }
+        
+        .card-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s;
+            z-index: 2;
+        }
+        
+        .card-badge.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .card-badge::after {
+            content: "✓";
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .modal-back {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 4, 10, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 80;
+            padding: 18px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal {
+            width: 100%;
+            max-width: 900px;
+            background: linear-gradient(180deg, #0D0A1A, #05040A);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(2, 6, 23, 0.8);
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            transition: all .5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 198, 255, 0.05);
+        }
+        
+        .modal-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.7;
+        }
+        
+        .modal-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #00C6FF;
+            text-shadow: 0 0 10px rgba(0, 198, 255, 0.3);
+        }
+        
+        .modal-text {
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        .close-btn {
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover,
+        .close-btn:focus {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            outline: none;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 980px;
+            font-weight: 400;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            z-index: 100;
+            transition: width 0.3s;
+        }
+        
+        .navigation {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+        }
+        
+        .nav-btn:hover,
+        .nav-btn:focus {
+            background: rgba(0, 198, 255, 0.2);
+            color: #fff;
+            outline: none;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 198, 255, 0.3);
+        }
+        
+        .completion-message {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255, 63, 175, 0.1);
+            border: 1px solid rgba(255, 63, 175, 0.3);
+            color: var(--tertiary);
+            text-align: center;
+            animation: pulse-glow 2s infinite;
+            font-weight: 500;
+        }
+        
+        .progress-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            z-index: 10;
+        }
+        
+        .progress-circle {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        
+        .progress-circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 4;
+        }
+        
+        .progress-circle-fill {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 4;
+            stroke-dasharray: 157;
+            stroke-dashoffset: 157;
+            transition: stroke-dashoffset 0.5s;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--muted);
+        }
+        
+        .next-section-btn {
+            margin-top: 30px;
+            padding: 14px 28px;
+            border-radius: 50px;
+            border: 0;
+            background: linear-gradient(90deg, var(--secondary), var(--tertiary));
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(3, 10, 18, 0.6);
+            transition: transform .3s, box-shadow .3s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            display: none;
+        }
+        
+        .next-section-btn:hover,
+        .next-section-btn:focus {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(3, 10, 18, 0.8);
+            outline: none;
+        }
+        
+        .next-section-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .next-section-btn:hover::after {
+            transform: translateX(100%);
+            transition: transform 0.6s;
+        }
+        
+        .advanced-section {
+            display: none;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 40px;
+            animation: fadeIn 1s forwards;
+        }
+        
+        .advanced-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .advanced-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(3, 10, 18, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+            min-height: 280px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .advanced-card:nth-child(1) {
+            --card-color: var(--accent);
+        }
+        
+        .advanced-card:nth-child(2) {
+            --card-color: var(--secondary);
+        }
+        
+        .advanced-card:nth-child(3) {
+            --card-color: var(--tertiary);
+        }
+        
+        .advanced-card:nth-child(4) {
+            --card-color: var(--gold);
+        }
+        
+        .advanced-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--card-color);
+        }
+        
+        .advanced-card-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--card-color);
+            margin-bottom: 10px;
+        }
+        
+        .advanced-card-content {
+            color: var(--muted);
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .chart-title {
+            font-size: 1.4rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 15px;
+            height: 250px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--accent), var(--secondary));
+            border-radius: 6px 6px 0 0;
+            position: relative;
+            transition: all 0.5s ease;
+            min-height: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: growBar 1.5s ease-out forwards;
+            transform-origin: bottom;
+        }
+        
+        .bar:hover {
+            transform: scaleY(1.05);
+            box-shadow: 0 0 15px var(--accent);
+        }
+        
+        .bar-label {
+            position: absolute;
+            bottom: -35px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .bar-value {
+            position: absolute;
+            top: -30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .pie-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .pie-chart {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            position: relative;
+            margin: 20px auto;
+            box-shadow: 0 0 25px rgba(0, 198, 255, 0.4);
+            background: conic-gradient( var(--accent) 0% 25%, var(--secondary) 25% 50%, var(--tertiary) 50% 75%, var(--gold) 75% 100%);
+            animation: rotatePie 3s ease-in-out;
+            cursor: pointer;
+        }
+        
+        .pie-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 110px;
+            height: 110px;
+            background: var(--card);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 1rem;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            font-weight: 500;
+        }
+        
+        .pie-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+        
+        .legend-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.05);
+        }
+        
+        .legend-item.active {
+            background: rgba(0, 198, 255, 0.2);
+            color: #fff;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        .legend-item:nth-child(1) .legend-color {
+            background: var(--accent);
+        }
+        
+        .legend-item:nth-child(2) .legend-color {
+            background: var(--secondary);
+        }
+        
+        .legend-item:nth-child(3) .legend-color {
+            background: var(--tertiary);
+        }
+        
+        .legend-item:nth-child(4) .legend-color {
+            background: var(--gold);
+        }
+        
+        .pie-explanation {
+            position: absolute;
+            background: rgba(0, 198, 255, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            max-width: 200px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 3;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            font-weight: 500;
+        }
+        
+        .back-btn,
+        .next-btn {
+            margin-top: 30px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover,
+        .back-btn:focus,
+        .next-btn:hover,
+        .next-btn:focus {
+            background: rgba(0, 198, 255, 0.2);
+            color: #fff;
+            outline: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .heart-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .geometric-heart {
+            width: 60px;
+            height: 60px;
+            position: relative;
+            background: var(--tertiary);
+            transform: rotate(45deg);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(255, 63, 175, 0.5);
+            animation: heartbeat 1.2s infinite;
+        }
+        
+        .geometric-heart:before,
+        .geometric-heart:after {
+            content: "";
+            width: 60px;
+            height: 60px;
+            background: var(--tertiary);
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .geometric-heart:before {
+            top: -30px;
+            left: 0;
+        }
+        
+        .geometric-heart:after {
+            top: 0;
+            left: -30px;
+        }
+        
+        .geometric-heart:hover {
+            transform: rotate(45deg) scale(1.3);
+            background: #ff6b6b;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.7);
+        }
+        /* الصفحة الجديدة: مقال شامل عن علم النفس */
+        
+        .comprehensive-article {
+            display: none;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 40px;
+            animation: fadeIn 1s forwards;
+        }
+        
+        .article-content {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(3, 10, 18, 0.5);
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .article-content::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary), var(--tertiary));
+        }
+        
+        .article-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 198, 255, 0.3);
+            font-weight: 800;
+        }
+        
+        .article-subtitle {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin: 25px 0 15px;
+            border-left: 4px solid var(--secondary);
+            padding-left: 15px;
+            font-weight: 700;
+        }
+        
+        .article-text {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            text-align: justify;
+            font-weight: 400;
+        }
+        
+        .article-highlight {
+            background: rgba(0, 198, 255, 0.1);
+            border-left: 4px solid var(--accent);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            font-weight: 500;
+        }
+        
+        .article-list {
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 15px 0 25px;
+            padding-left: 25px;
+        }
+        
+        .article-list li {
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+        
+        .article-quote {
+            background: rgba(107, 0, 182, 0.1);
+            border-left: 4px solid var(--secondary);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            position: relative;
+            font-weight: 500;
+        }
+        
+        .article-quote::before {
+            content: """;
+ font-size: 3rem;
+            color: var(--secondary);
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            opacity: 0.3;
+        }
+        
+        .article-image {
+            width: 100%;
+            max-width: 600px;
+            margin: 25px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .article-image-placeholder {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .article-conclusion {
+            background: rgba(255, 63, 175, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 63, 175, 0.2);
+        }
+        
+        .article-conclusion-title {
+            color: var(--tertiary);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        .summary-section {
+            display: none;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 40px;
+            animation: fadeIn 1s forwards;
+        }
+        
+        .summary-content {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(3, 10, 18, 0.5);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .summary-title {
+            font-size: 2rem;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+        
+        .summary-text {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+        
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+        }
+        
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent);
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            position: relative;
+        }
+        
+        .timeline-year {
+            background: var(--accent);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+        
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1;
+        }
+        
+        .timeline-title {
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-text {
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+        
+        .summary-chart {
+            width: 100%;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .chart-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 198, 255, 0.2), transparent);
+            animation: waveMove 8s infinite linear;
+        }
+        
+        .feedback-section {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 40px;
+            animation: fadeIn 1s forwards;
+            text-align: center;
+        }
+        
+        .feedback-content {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(3, 10, 18, 0.5);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feedback-title {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+        
+        .feedback-question {
+            color: var(--muted);
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .feedback-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .feedback-btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .yes-btn {
+            background: linear-gradient(90deg, var(--tertiary), #22c55e);
+            color: white;
+        }
+        
+        .yes-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+        }
+        
+        .no-btn {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+            color: white;
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .no-btn.escaping {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+        }
+        
+        .rating-section {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        .rating-question {
+            color: var(--muted);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .rating-input {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1.1rem;
+            width: 100px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .submit-rating {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-rating:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 198, 255, 0.4);
+        }
+        
+        .thank-you-message {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        .thank-you-gif {
+            max-width: 300px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .thank-you-text {
+            color: var(--accent);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .vip-section {
+            display: none;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 40px;
+            animation: fadeIn 1s forwards;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+        
+        .vip-content {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 30px rgba(107, 0, 182, 0.5);
+            margin-top: 20px;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+        }
+        
+        .vip-title {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(107, 0, 182, 0.7);
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        .vip-subtitle {
+            color: var(--muted);
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: none;
+            background: transparent;
+        }
+        
+        .youtube-embed {
+            width: 100%;
+            height: 450px;
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 0 30px rgba(107, 0, 182, 0.7);
+            transition: all 0.5s ease;
+        }
+        
+        .youtube-embed:hover {
+            box-shadow: 0 0 50px rgba(107, 0, 182, 0.9);
+            transform: scale(1.01);
+        }
+        
+        .vip-btn {
+            margin-top: 30px;
+            padding: 16px 40px;
+            border-radius: 50px;
+            border: 0;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(3, 10, 18, 0.6), 0 0 0 0 rgba(107, 0, 182, 0.7);
+            transition: transform .3s, box-shadow .3s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            animation: pulse-vip 2s infinite;
+        }
+        
+        .vip-btn:hover,
+        .vip-btn:focus {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(3, 10, 18, 0.8), 0 0 0 10px rgba(107, 0, 182, 0);
+            outline: none;
+        }
+        
+        .vip-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .vip-btn:hover::after {
+            transform: translateX(100%);
+            transition: transform 0.6s;
+        }
+        
+        .vip-back-btn {
+            margin-top: 30px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .vip-back-btn:hover,
+        .vip-back-btn:focus {
+            background: rgba(107, 0, 182, 0.2);
+            color: #fff;
+            outline: none;
+        }
+        
+        .the-end-section {
+            display: none;
+            width: 100%;
+            max-width: 980px;
+            margin-top: 40px;
+            animation: fadeIn 1s forwards;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .the-end-content {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 60px 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 30px rgba(107, 0, 182, 0.5);
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .the-end-title {
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: 40px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary), var(--tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 198, 255, 0.5);
+            animation: theEndGlow 2s infinite alternate;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .the-end-title::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 3s infinite;
+        }
+        
+        .sources-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sources-title {
+            color: var(--muted);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .sources-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .source-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        
+        .source-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 198, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .source-item:hover::before {
+            left: 100%;
+        }
+        
+        .source-item:hover {
+            transform: translateY(-12px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 198, 255, 0.4);
+            border-color: rgba(0, 198, 255, 0.5);
+        }
+        
+        .source-name {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .source-org {
+            color: var(--muted);
+            font-size: 0.95rem;
+            position: relative;
+            z-index: 1;
+            font-weight: 400;
+        }
+        
+        .signature {
+            position: relative;
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(107, 0, 182, 0.1), rgba(0, 198, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+        }
+        
+        .signature::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(107, 0, 182, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .signature:hover::before {
+            opacity: 1;
+        }
+        
+        .signature:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(107, 0, 182, 0.7);
+        }
+        
+        .signature-text {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 3rem;
+            background: linear-gradient(90deg, var(--accent), var(--secondary), var(--tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+            margin-bottom: 10px;
+            animation: signatureGlow 4s infinite alternate, floatSignature 6s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .signature-subtext {
+            color: var(--muted);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 1;
+            animation: fadeInOut 3s infinite;
+            font-weight: 500;
+        }
+        
+        .end-back-btn {
+            margin-top: 30px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .end-back-btn:hover,
+        .end-back-btn:focus {
+            background: rgba(107, 0, 182, 0.2);
+            color: #fff;
+            outline: none;
+        }
+        
+        .heart-instruction {
+            position: relative;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 15px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(0, 198, 255, 0.15), rgba(107, 0, 182, 0.15));
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            animation: floatInstruction 3s ease-in-out infinite, fadeInInstruction 1.5s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            max-width: 250px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .heart-instruction:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: linear-gradient(135deg, rgba(0, 198, 255, 0.25), rgba(107, 0, 182, 0.25));
+            box-shadow: 0 12px 35px rgba(0, 198, 255, 0.3);
+        }
+        
+        .pulse-dot {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            border-radius: 50%;
+            animation: pulseDot 2s infinite;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+        }
+        /* تأثير إيموجي انفجار */
+        
+        .emoji-explosion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        
+        .emoji-particle {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: emojiFloat 2s forwards;
+        }
+        
+        @keyframes emojiFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0.5);
+            }
+        }
+        
+        @keyframes floatInstruction {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        
+        @keyframes fadeInInstruction {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @keyframes pulseDot {
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+            }
+            50% {
+                transform: scale(1.3);
+                box-shadow: 0 0 15px rgba(0, 198, 255, 0.8);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        @keyframes signatureGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+            }
+            100% {
+                text-shadow: 0 0 30px rgba(107, 0, 182, 0.8), 0 0 40px rgba(255, 63, 175, 0.6);
+            }
+        }
+        
+        @keyframes floatSignature {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes fadeInOut {
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes pulse-vip {
+            0% {
+                box-shadow: 0 0 0 0 rgba(107, 0, 182, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(107, 0, 182, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(107, 0, 182, 0);
+            }
+        }
+        
+        @keyframes theEndGlow {
+            0% {
+                text-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+            }
+            100% {
+                text-shadow: 0 0 30px rgba(107, 0, 182, 0.8), 0 0 40px rgba(255, 63, 175, 0.6);
+            }
+        }
+        
+        @keyframes signaturePulse {
+            0%,
+            100% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes dropFade {
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 198, 255, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(0, 198, 255, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 198, 255, 0);
+            }
+        }
+        
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 5px rgba(255, 63, 175, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(255, 63, 175, 0.8);
+            }
+            100% {
+                box-shadow: 0 0 5px rgba(255, 63, 175, 0.5);
+            }
+        }
+        
+        @keyframes growBar {
+            from {
+                height: 0;
+            }
+        }
+        
+        @keyframes rotatePie {
+            0% {
+                transform: rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes waveMove {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        @keyframes heartbeat {
+            0% {
+                transform: rotate(45deg) scale(1);
+            }
+            25% {
+                transform: rotate(45deg) scale(1.1);
+            }
+            50% {
+                transform: rotate(45deg) scale(1);
+            }
+            75% {
+                transform: rotate(45deg) scale(1.1);
+            }
+            100% {
+                transform: rotate(45deg) scale(1);
+            }
+        }
+        
+        @keyframes runAway {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(100vw);
+            }
+        }
+        
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+        /* التعديلات الجديدة */
+        
+        .signature-instruction {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2.2rem;
+                line-height: 1.2;
+            }
+            .welcome-message {
+                font-size: 1.1rem;
+            }
+            .lead {
+                font-size: 1rem;
+                max-width: 95%;
+                line-height: 1.5;
+            }
+            .start-btn {
+                padding: 14px 28px;
+                font-size: 1.1rem;
+                width: 100%;
+                max-width: 280px;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .card {
+                padding: 20px;
+                min-height: 180px;
+            }
+            .card-title {
+                font-size: 1.5rem;
+            }
+            .card-excerpt {
+                font-size: 0.95rem;
+            }
+            .modal {
+                max-width: 95%;
+                margin: 10px;
+            }
+            .modal-head {
+                padding: 15px;
+            }
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            .modal-body {
+                padding: 15px;
+                max-height: 60vh;
+            }
+            .modal-text {
+                font-size: 1rem;
+                line-height: 1.5;
+            }
+            .advanced-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .advanced-card {
+                padding: 20px;
+                min-height: auto;
+            }
+            .advanced-card-title {
+                font-size: 1.4rem;
+            }
+            .bar-chart {
+                height: 200px;
+                padding: 15px;
+                flex-direction: column;
+                align-items: center;
+                height: auto;
+            }
+            .bar {
+                width: 100%;
+                height: 30px;
+                margin-bottom: 40px;
+                border-radius: 0 6px 6px 0;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+                padding-left: 10px;
+                min-height: 30px;
+            }
+            .bar-value {
+                position: relative;
+                top: 0;
+                left: 0;
+                text-align: left;
+                color: white;
+                font-weight: bold;
+                padding-right: 10px;
+            }
+            .bar-label {
+                position: absolute;
+                bottom: -25px;
+                left: 0;
+                width: 100%;
+                text-align: left;
+            }
+            .pie-chart {
+                width: 200px;
+                height: 200px;
+            }
+            .pie-center {
+                width: 100px;
+                height: 100px;
+                font-size: 0.9rem;
+            }
+            .pie-legend {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .comprehensive-article {
+                padding: 0 10px;
+            }
+            .article-content {
+                padding: 25px;
+            }
+            .article-title {
+                font-size: 2rem;
+            }
+            .article-subtitle {
+                font-size: 1.3rem;
+            }
+            .summary-content {
+                padding: 20px;
+            }
+            .summary-title {
+                font-size: 1.6rem;
+            }
+            .timeline::before {
+                left: 15px;
+            }
+            .timeline-year {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            .timeline-content {
+                padding: 12px;
+            }
+            .feedback-content {
+                padding: 25px;
+            }
+            .feedback-title {
+                font-size: 1.7rem;
+            }
+            .feedback-question {
+                font-size: 1.1rem;
+            }
+            .feedback-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .feedback-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            .back-btn,
+            .next-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            .next-section-btn {
+                width: 100%;
+                max-width: 280px;
+            }
+            .progress-indicator {
+                bottom: 10px;
+                right: 10px;
+                width: 50px;
+                height: 50px;
+            }
+            .progress-text {
+                font-size: 10px;
+            }
+            footer {
+                font-size: 0.8rem;
+                padding: 15px 10px;
+            }
+            .vip-content {
+                padding: 25px;
+            }
+            .vip-title {
+                font-size: 2rem;
+            }
+            .vip-subtitle {
+                font-size: 1.1rem;
+            }
+            .vip-btn {
+                padding: 14px 30px;
+                font-size: 1.1rem;
+                width: 100%;
+                max-width: 280px;
+            }
+            .youtube-embed {
+                height: 300px;
+            }
+            .matrix-column {
+                width: 12px;
+                font-size: 12px;
+            }
+            .the-end-content {
+                padding: 40px 25px;
+            }
+            .the-end-title {
+                font-size: 3.5rem;
+            }
+            .sources-list {
+                flex-direction: column;
+                align-items: center;
+            }
+            .source-item {
+                width: 100%;
+                max-width: 300px;
+            }
+            .signature-text {
+                font-size: 2rem;
+            }
+            .heart-instruction {
+                font-size: 1.1rem;
+                padding: 10px 16px;
+                max-width: 220px;
+            }
+            .pulse-dot {
+                width: 10px;
+                height: 10px;
+            }
+            .card,
+            .advanced-card,
+            .start-btn,
+            .feedback-btn,
+            .back-btn,
+            .next-btn {
+                -webkit-tap-highlight-color: transparent;
+                touch-action: manipulation;
+            }
+            @media (hover: none) {
+                .card:hover,
+                .card:focus {
+                    transform: none;
+                }
+                .start-btn:hover,
+                .start-btn:focus {
+                    transform: none;
+                }
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .card {
+                padding: 15px;
+                min-height: 160px;
+            }
+            .card-title {
+                font-size: 1.3rem;
+            }
+            .advanced-card {
+                padding: 15px;
+            }
+            .advanced-card-title {
+                font-size: 1.2rem;
+            }
+            .pie-chart {
+                width: 180px;
+                height: 180px;
+            }
+            .pie-center {
+                width: 90px;
+                height: 90px;
+                font-size: 0.8rem;
+            }
+            .article-content {
+                padding: 20px;
+            }
+            .article-title {
+                font-size: 1.7rem;
+            }
+            .article-subtitle {
+                font-size: 1.2rem;
+            }
+            .summary-title {
+                font-size: 1.4rem;
+            }
+            .timeline-item {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .timeline::before {
+                display: none;
+            }
+            .timeline-year {
+                align-self: flex-start;
+            }
+            .the-end-title {
+                font-size: 2.5rem;
+            }
+            .youtube-embed {
+                height: 250px;
+            }
+            .signature-text {
+                font-size: 1.8rem;
+            }
+            .heart-instruction {
+                font-size: 1rem;
+                padding: 8px 14px;
+                max-width: 200px;
+            }
+        }
+        
+        @media (hover: none) and (pointer: coarse) {
+            .card::after,
+            .start-btn::after,
+            .next-section-btn::after {
+                display: none;
+            }
+            .card:hover::before,
+            .start-btn:hover::before {
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width:900px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            .lead {
+                max-width: 95%;
+            }
+            .progress-indicator {
+                bottom: 10px;
+                right: 10px;
+                width: 50px;
+                height: 50px;
+            }
+            .advanced-grid {
+                grid-template-columns: 1fr;
+            }
+            .bar-chart {
+                height: 200px;
+                padding: 15px;
+            }
+            .pie-chart {
+                width: 180px;
+                height: 180px;
+            }
+            .pie-center {
+                width: 90px;
+                height: 90px;
+                font-size: 0.8rem;
+            }
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            .feedback-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="galaxy-bg"></div>
+    <div class="matrix-bg" id="matrixBg"></div>
+    <div class="dna-particles-container" id="dnaParticlesContainer"></div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="progress-indicator" id="progressIndicator">
+        <svg class="progress-circle" viewBox="0 0 50 50">
+            <circle class="progress-circle-bg" cx="25" cy="25" r="20"></circle>
+            <circle class="progress-circle-fill" cx="25" cy="25" r="20"></circle>
+        </svg>
+        <div class="progress-text">0%</div>
+    </div>
+
+    <div class="stage centered">
+        <h1 data-text="La Psychologie">La Psychologie</h1>
+        <p class="welcome-message">Bienvenue visiteur (prof de français)</p>
+        <p class="lead">Découvrez les quatre branches principales de la psychologie à travers cette expérience interactive avancée. Cliquez sur "Commencer" pour explorer un monde de connaissances psychologiques.</p>
+        <button class="start-btn" id="startBtn">Commencer l'Exploration</button>
+
+        <div class="board" id="board">
+            <div class="grid" id="cardsGrid"></div>
+            <p style="color:var(--muted);margin-top:20px;text-align:center">Cliquez sur n'importe quelle carte pour découvrir des informations détaillées sur chaque branche de la psychologie.</p>
+
+            <div class="completion-message" id="completionMessage">
+                <strong>Félicitations !</strong> Vous avez exploré toutes les branches principales de la psychologie. Continuez à apprendre et à découvrir ce fascinant domaine.
+            </div>
+
+            <button class="next-section-btn" id="nextSectionBtn">Découvrir Plus →</button>
+        </div>
+    </div>
+
+    <div class="advanced-section" id="advancedSection">
+        <h1 style="text-align:center;margin-bottom:30px;">Exploration Avancée de la Psychologie</h1>
+
+        <div class="advanced-grid">
+            <div class="advanced-card">
+                <div class="advanced-card-title">Pionniers de la Psychologie</div>
+                <div class="advanced-card-content">
+                    <p>Wilhelm Wundt a fondé le premier laboratoire de psychologie en 1879, marquant la naissance de la psychologie scientifique.</p>
+                    <p>Sigmund Freud a révolutionné la discipline avec la psychanalyse, tandis que William James a développé le fonctionnalisme.</p>
+                </div>
+            </div>
+
+            <div class="advanced-card">
+                <div class="advanced-card-title">Méthodes de Recherche</div>
+                <div class="advanced-card-content">
+                    <p>La psychologie utilise des méthodes scientifiques variées : expérimentations, observations, études de cas et enquêtes.</p>
+                    <p>Chaque méthode offre des perspectives complémentaires pour étudier le comportement humain avec rigueur scientifique.</p>
+                </div>
+            </div>
+
+            <div class="advanced-card">
+                <div class="advanced-card-title">Applications Modernes</div>
+                <div class="advanced-card-content">
+                    <p>La psychologie s'applique en santé mentale, éducation, milieu professionnel, sport, justice et technologies.</p>
+                    <p>Elle contribue au bien-être individuel et collectif par des interventions basées sur des preuves scientifiques.</p>
+                </div>
+            </div>
+
+            <div class="advanced-card">
+                <div class="advanced-card-title">Développements Futurs</div>
+                <div class="advanced-card-content">
+                    <p>L'avenir intègre neurosciences, intelligence artificielle et approches interculturelles.</p>
+                    <p>Défis contemporains : santé mentale numérique, psychologie environnementale et adaptation aux transformations technologiques.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">Répartition des Domaines de la Psychologie Moderne</div>
+            <div class="bar-chart" id="barChart"></div>
+
+            <div class="pie-container">
+                <div class="chart-title">Importance Relative des Différentes Approches</div>
+                <div class="pie-chart" id="pieChart">
+                    <div class="pie-center">Approches<br>Psychologiques</div>
+                </div>
+                <div class="pie-legend">
+                    <div class="legend-item" data-index="0">
+                        <div class="legend-color"></div>
+                        <span>Cognitive (25%)</span>
+                    </div>
+                    <div class="legend-item" data-index="1">
+                        <div class="legend-color"></div>
+                        <span>Comportementale (25%)</span>
+                    </div>
+                    <div class="legend-item" data-index="2">
+                        <div class="legend-color"></div>
+                        <span>Humaniste (25%)</span>
+                    </div>
+                    <div class="legend-item" data-index="3">
+                        <div class="legend-color"></div>
+                        <span>Psychanalytique (25%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="back-btn" id="backBtn">← Retour à l'Accueil</button>
+            <button class="next-btn" id="nextToArticleBtn">Article Complet →</button>
+        </div>
+    </div>
+
+    <!-- الصفحة الجديدة: مقال شامل عن علم النفس -->
+    <div class="comprehensive-article" id="comprehensiveArticle">
+        <h1 style="text-align:center;margin-bottom:30px;">Comprendre la Psychologie: Une Exploration Approfondie</h1>
+
+        <div class="article-content">
+            <div class="article-title">La Science de l'Esprit et du Comportement</div>
+
+            <div class="article-text">
+                <p>La psychologie est la science qui étudie les comportements, les processus mentaux et les émotions humaines. Elle cherche à comprendre comment nous pensons, ressentons, apprenons et interagissons avec notre environnement. Cette discipline
+                    fascinante explore la complexité de l'esprit humain à travers des méthodes scientifiques rigoureuses.</p>
+            </div>
+
+            <div class="article-subtitle">Les Fondements de la Psychologie</div>
+
+            <div class="article-text">
+                <p>La psychologie moderne trouve ses racines dans la philosophie ancienne, mais c'est au 19ème siècle qu'elle s'est établie comme science indépendante. Wilhelm Wundt, considéré comme le père de la psychologie expérimentale, a fondé le premier
+                    laboratoire de psychologie à Leipzig en 1879. Cette date marque symboliquement la naissance de la psychologie scientifique.</p>
+
+                <p>Les premières approches se sont concentrées sur l'étude de la conscience et des processus mentaux de base. Au fil du temps, différentes écoles de pensée ont émergé, chacune apportant une perspective unique sur la compréhension du comportement
+                    humain.
+                </p>
+            </div>
+
+            <div class="article-highlight">
+                <strong>Définition clé:</strong> La psychologie est la science du comportement et des processus mentaux. Elle étudie comment les êtres humains et les animaux perçoivent, apprennent, pensent, ressentent et agissent.
+            </div>
+
+            <div class="article-subtitle">Les Grandes Approches en Psychologie</div>
+
+            <div class="article-text">
+                <p>Au cours de son développement, la psychologie a été marquée par plusieurs approches fondamentales:</p>
+            </div>
+
+            <ul class="article-list">
+                <li><strong>L'approche biologique</strong> examine comment les structures et fonctions du cerveau influencent le comportement.</li>
+                <li><strong>L'approche comportementale</strong> se concentre sur les comportements observables et l'apprentissage par conditionnement.</li>
+                <li><strong>L'approche cognitive</strong> étudie les processus mentaux comme la mémoire, l'attention et la résolution de problèmes.</li>
+                <li><strong>L'approche psychodynamique</strong> explore l'influence de l'inconscient sur le comportement.</li>
+                <li><strong>L'approche humaniste</strong> met l'accent sur le potentiel de croissance personnelle et la liberté de choix.</li>
+            </ul>
+
+            <div class="article-quote">
+                "La psychologie ne peut pas dire aux gens comment ils doivent vivre leur vie. Cependant, elle peut leur fournir les moyens d'effecuer des changements personnels et sociaux." - Carl Rogers
+            </div>
+
+            <div class="article-subtitle">Les Domaines Spécialisés de la Psychologie</div>
+
+            <div class="article-text">
+                <p>La psychologie contemporaine comprend de nombreux domaines spécialisés qui reflètent la diversité de ses applications:</p>
+            </div>
+
+            <div class="article-image">
+                <div class="article-image-placeholder">
+                    Illustration: Domaines de la Psychologie
+                </div>
+            </div>
+
+            <div class="article-text">
+                <p><strong>Psychologie clinique</strong> se concentre sur l'évaluation, le diagnostic et le traitement des troubles mentaux. Les psychologues cliniciens travaillent dans divers contextes, y compris les hôpitaux, les cliniques et les pratiques
+                    privées.
+                </p>
+
+                <p><strong>Psychologie cognitive</strong> étudie les processus mentaux supérieurs comme la mémoire, le langage, la résolution de problèmes et la prise de décision. Cette approche a révolutionné notre compréhension de l'esprit humain.</p>
+
+                <p><strong>Psychologie du développement</strong> examine les changements psychologiques tout au long de la vie, de l'enfance à la vieillesse. Elle explore comment nos capacités cognitives, émotionnelles et sociales évoluent avec l'âge.</p>
+
+                <p><strong>Psychologie sociale</strong> étudie comment les pensées, les sentiments et les comportements sont influencés par la présence réelle ou imaginaire d'autres personnes.</p>
+            </div>
+
+            <div class="article-subtitle">Méthodes de Recherche en Psychologie</div>
+
+            <div class="article-text">
+                <p>La psychologie utilise diverses méthodes scientifiques pour étudier le comportement et les processus mentaux:</p>
+            </div>
+
+            <ul class="article-list">
+                <li><strong>L'expérimentation</strong> permet d'établir des relations de cause à effet en manipulant des variables.</li>
+                <li><strong>L'observation</strong> systématique recueille des données sur le comportement dans des contextes naturels ou contrôlés.</li>
+                <li><strong>Les études de cas</strong> offrent une analyse approfondie d'individus ou de groupes spécifiques.</li>
+                <li><strong>Les enquêtes et questionnaires</strong> recueillent des informations auprès de grands échantillons.</li>
+                <li><strong>Les méthodes corrélationnelles</strong> examinent les relations entre les variables sans établir de causalité.</li>
+            </ul>
+
+            <div class="article-subtitle">Applications et Impact de la Psychologie</div>
+
+            <div class="article-text">
+                <p>La psychologie a des applications pratiques dans de nombreux domaines de la vie quotidienne:</p>
+
+                <p>En <strong>santé mentale</strong>, elle offre des thérapies efficaces pour traiter l'anxiété, la dépression et d'autres troubles psychologiques. En <strong>éducation</strong>, elle contribue au développement de méthodes d'enseignement
+                    adaptées aux différents styles d'apprentissage.</p>
+
+                <p>Dans le <strong>monde du travail</strong>, la psychologie organisationnelle améliore la productivité, la satisfaction au travail et le bien-être des employés. En <strong>justice</strong>, la psychologie légale aide à comprendre le comportement
+                    criminel et à améliorer le système judiciaire.</p>
+            </div>
+
+            <div class="article-conclusion">
+                <div class="article-conclusion-title">Conclusion</div>
+                <div class="article-text">
+                    <p>La psychologie continue d'évoluer, intégrant de nouvelles technologies comme l'imagerie cérébrale et l'intelligence artificielle. Elle reste essentielle pour relever les défis contemporains de santé mentale, d'éducation inclusive et
+                        de bien-être sociétal. En explorant la complexité de l'esprit humain, la psychologie nous aide non seulement à comprendre les autres, mais aussi à mieux nous comprendre nous-mêmes.</p>
+
+                    <p>Cette science dynamique et multidisciplinaire continue d'élargir nos connaissances sur ce qui nous rend humains, offrant des perspectives précieuses pour améliorer la qualité de vie à l'échelle individuelle et collective.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="back-btn" id="backFromArticleBtn">← Retour aux Explorations</button>
+            <button class="next-btn" id="nextToSummaryBtn">Résumé Complet →</button>
+        </div>
+    </div>
+
+    <div class="summary-section" id="summarySection">
+        <h1 style="text-align:center;margin-bottom:30px;">Résumé Complet de la Psychologie</h1>
+
+        <div class="summary-content">
+            <div class="summary-title">Comprendre la Science de l'Esprit et du Comportement</div>
+
+            <div class="summary-text">
+                <p>La psychologie étudie scientifiquement les comportements, processus mentaux et émotions humaines. Elle explore comment nous pensons, ressentons et interagissons avec notre environnement.</p>
+
+                <p>Ses domaines principaux incluent la psychologie cognitive (processus mentaux), clinique (troubles mentaux), développementale (évolution humaine) et sociale (interactions). Chaque domaine offre une perspective unique sur la complexité humaine.</p>
+
+                <p>Les œuvres fondatrices comme "L'Interprétation des Rêves" de Freud et "Principles of Psychology" de James continuent d'inspirer la recherche contemporaine et notre compréhension de l'esprit humain.</p>
+            </div>
+
+            <div class="chart-title">Évolution Historique de la Psychologie</div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year">1879</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Naissance Scientifique</div>
+                        <div class="timeline-text">Wundt établit le premier laboratoire de psychologie à Leipzig.</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">1890</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Fondements Américains</div>
+                        <div class="timeline-text">James publie "Principles of Psychology", influençant durablement la discipline.</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">1900</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Révolution Freudienne</div>
+                        <div class="timeline-text">Freud introduit la psychanalyse avec "L'Interprétation des Rêves".</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">1913</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Émergence Behavioriste</div>
+                        <div class="timeline-text">Watson publie son manifeste, focalisant sur le comportement observable.</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">1950</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Révolution Cognitive</div>
+                        <div class="timeline-text">Naissance de la psychologie cognitive avec les travaux sur la mémoire et le traitement de l'information.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-title">Domaines d'Application de la Psychologie Moderne</div>
+            <div class="summary-chart">
+                <div class="chart-wave"></div>
+                <div style="text-align:center;z-index:2;position:relative;">
+                    <h3 style="color:var(--accent);margin-bottom:15px;">Applications Multidisciplinaires</h3>
+                    <p style="color:var(--muted);max-width:600px;margin:0 auto;">
+                        La psychologie moderne s'applique dans divers domaines : santé mentale, éducation, organisations, sport, neurosciences, ergonomie, marketing et bien d'autres. Chaque domaine utilise des approches spécifiques pour améliorer la qualité de vie.
+                    </p>
+                </div>
+            </div>
+
+            <div class="summary-text" style="margin-top:30px;">
+                <p>La psychologie évolue avec les technologies comme l'imagerie cérébrale et l'intelligence artificielle. Elle reste essentielle pour aborder les défis contemporains de santé mentale, d'éducation inclusive et de bien-être sociétal.</p>
+            </div>
+        </div>
+
+        <div class="heart-container">
+            <div class="geometric-heart" id="geometricHeart"></div>
+        </div>
+
+        <div class="heart-instruction" id="heartInstruction">
+            <span class="pulse-dot"></span> Cliquez sur Coeur 🌷
+        </div>
+
+        <div style="text-align:center;margin-top:40px;">
+            <button class="back-btn" id="backFromSummaryBtn">← Retour à l'Article</button>
+        </div>
+    </div>
+
+    <div class="feedback-section" id="feedbackSection">
+        <h1 class="feedback-title">Votre Avis Nous Intéresse</h1>
+
+        <div class="feedback-content">
+            <div class="feedback-question" id="initialQuestion">Avez-vous aimé ce projet sur la psychologie ?</div>
+
+            <div class="feedback-buttons" id="initialButtons">
+                <button class="feedback-btn yes-btn" id="yesBtn">Oui, j'ai adoré !</button>
+                <button class="feedback-btn no-btn" id="noBtn">Non, pas vraiment</button>
+            </div>
+
+            <div class="rating-section" id="ratingSection">
+                <div class="rating-question">Sur une échelle de 1 à 10, comment évaluez-vous ce projet ?</div>
+                <input type="number" class="rating-input" id="ratingInput" min="1" max="10" placeholder="1-10">
+                <button class="submit-rating" id="submitRating">Soumettre</button>
+            </div>
+
+            <div class="thank-you-message" id="thankYouMessage">
+                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDljem83YndwMXFjd28zeGpjZTZlNTQwdWEwZDdvY296dTgwMmV1YSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDJ9IbxxvDUQM/giphy.gif" alt="Thank you" class="thank-you-gif">
+                <div class="thank-you-text">Merci beaucoup !</div>
+
+                <button class="vip-btn" id="vipBtn" style="display: none; margin-top: 30px;">VIP - Accès Exclusif</button>
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:40px;">
+            <button class="back-btn" id="backFromFeedbackBtn">← Retour au Résumé</button>
+        </div>
+    </div>
+
+    <div class="vip-section" id="vipSection">
+        <div class="matrix-bg" id="vipMatrixBg"></div>
+
+        <div class="vip-content">
+            <h1 class="vip-title">Contenu VIP Exclusif</h1>
+            <p class="vip-subtitle">Découvrez cette expérience unique réservée à nos visiteurs les plus spéciaux</p>
+
+            <div class="video-container" id="videoContainer">
+                <iframe class="youtube-embed" src="https://player.vimeo.com/video/1132593858?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&autoplay=1" title="Vimeo video player" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen>
+                </iframe>
+            </div>
+
+            <button class="vip-back-btn" id="vipBackBtn">← Retour à l'évaluation</button>
+        </div>
+    </div>
+
+    <div class="the-end-section" id="theEndSection">
+        <div class="matrix-bg" id="theEndMatrixBg"></div>
+
+        <div class="the-end-content">
+            <div class="the-end-title" id="theEndTitle">The End</div>
+
+            <div class="sources-section">
+                <div class="sources-title">Sources d'Information</div>
+                <div class="sources-list">
+                    <div class="source-item" data-url="https://www.who.int/">
+                        <div class="source-name">Organisation Mondiale de la Santé</div>
+                        <div class="source-org">World Health Organization</div>
+                    </div>
+                    <div class="source-item" data-url="https://www.un.org/">
+                        <div class="source-name">Nations Unies</div>
+                        <div class="source-org">United Nations</div>
+                    </div>
+                    <div class="source-item" data-url="https://www.apa.org/">
+                        <div class="source-name">American Psychological Association</div>
+                        <div class="source-org">APA</div>
+                    </div>
+                    <div class="source-item" data-url="https://www.ordrepsy.qc.ca/">
+                        <div class="source-name">Association des Psychologues du Québec</div>
+                        <div class="source-org">Ordre des psychologues du Québec</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="signature" data-url="https://www.instagram.com/vrx.q0?igsh=dDExM28ybmFmbXBz">
+                <div class="signature-text">vrx.q0</div>
+                <div class="signature-subtext">vrx.q0</div>
+            </div>
+
+            <div class="signature-instruction">Cliquez sur la fenêtre pour accéder à Source + Compte de developpeur</div>
+
+            <button class="end-back-btn" id="endBackBtn">← Retour au Début</button>
+        </div>
+    </div>
+
+    <div class="modal-back" id="modalBack">
+        <div class="modal" id="modal">
+            <div class="modal-head">
+                <div class="modal-title" id="modalTitle"></div>
+                <button class="close-btn" id="closeModal">Fermer</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-text" id="modalText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المشروع مع الشروحات المختصرة
+        const SECTIONS = [{
+            id: 'general',
+            title: 'Psychologie générale',
+            excerpt: `La psychologie générale étudie les processus cognitifs fondamentaux tels que la perception, l'attention, la mémoire et l'apprentissage.`,
+            detail: `La psychologie générale analyse la perception, l'attention, la mémoire, le raisonnement et l'apprentissage. Elle utilise des recherches expérimentales pour comprendre comment le cerveau traite l'information. Applications : éducation, neuropsychologie et interactions sociales.`
+        }, {
+            id: 'clinical',
+            title: 'Psychologie clinique',
+            excerpt: `La psychologie clinique se concentre sur l'étude et le traitement des troubles mentaux et émotionnels.`,
+            detail: `La psychologie clinique évalue et traite les troubles psychologiques. Elle utilise entretiens, questionnaires et tests psychométriques. Méthodes thérapeutiques : TCC et psychodynamique. Objectif : santé mentale et adaptation individuelle.`
+        }, {
+            id: 'developmental',
+            title: 'Psychologie du développement',
+            excerpt: `Cette branche examine les changements psychologiques et cognitifs tout au long de la vie, depuis l'enfance jusqu'à la vieillesse.`,
+            detail: `La psychologie du développement étudie l'évolution des capacités cognitives, émotionnelles et sociales de la naissance à la vieillesse. Elle analyse langage, intelligence et relations sociales. Applications : programmes éducatifs et détection précoce.`
+        }, {
+            id: 'social',
+            title: 'Psychologie sociale',
+            excerpt: `La psychologie sociale étudie comment les interactions sociales et les groupes influencent le comportement individuel.`,
+            detail: `La psychologie sociale se concentre sur l'influence sociale sur les comportements et pensées. Elle analyse attitudes, stéréotypes et dynamique de groupe. Applications : réduire les préjugés et améliorer la coopération.`
+        }];
+
+        // بيانات الرسم البياني
+        const chartData = [{
+            label: "Clinique",
+            value: 35
+        }, {
+            label: "Sociale",
+            value: 20
+        }, {
+            label: "Développement",
+            value: 18
+        }, {
+            label: "Cognitive",
+            value: 15
+        }, {
+            label: "Neuro",
+            value: 12
+        }];
+
+        // بيانات الدائرة النسبية
+        const pieData = [{
+            label: "Cognitive",
+            value: 25,
+            color: "var(--accent)",
+            description: "Approche cognitive: Étude des processus mentaux comme la mémoire, l'attention et la résolution de problèmes."
+        }, {
+            label: "Comportementale",
+            value: 25,
+            color: "var(--secondary)",
+            description: "Approche comportementale: Focus sur les comportements observables et l'apprentissage par conditionnement."
+        }, {
+            label: "Humaniste",
+            value: 25,
+            color: "var(--tertiary)",
+            description: "Approche humaniste: Met l'accent sur le potentiel humain, la liberté et la recherche de sens."
+        }, {
+            label: "Psychanalytique",
+            value: 25,
+            color: "var(--gold)",
+            description: "Approche psychanalytique: Exploration de l'inconscient et des conflits internes."
+        }];
+
+        // تهيئة جميع العناصر
+        const cardsGrid = document.getElementById('cardsGrid');
+        const progressBar = document.getElementById('progressBar');
+        const completionMessage = document.getElementById('completionMessage');
+        const nextSectionBtn = document.getElementById('nextSectionBtn');
+        const advancedSection = document.getElementById('advancedSection');
+        const comprehensiveArticle = document.getElementById('comprehensiveArticle');
+        const summarySection = document.getElementById('summarySection');
+        const feedbackSection = document.getElementById('feedbackSection');
+        const backBtn = document.getElementById('backBtn');
+        const nextToArticleBtn = document.getElementById('nextToArticleBtn');
+        const backFromArticleBtn = document.getElementById('backFromArticleBtn');
+        const nextToSummaryBtn = document.getElementById('nextToSummaryBtn');
+        const backFromSummaryBtn = document.getElementById('backFromSummaryBtn');
+        const backFromFeedbackBtn = document.getElementById('backFromFeedbackBtn');
+        const geometricHeart = document.getElementById('geometricHeart');
+        const heartInstruction = document.getElementById('heartInstruction');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const ratingSection = document.getElementById('ratingSection');
+        const ratingInput = document.getElementById('ratingInput');
+        const submitRating = document.getElementById('submitRating');
+        const thankYouMessage = document.getElementById('thankYouMessage');
+        const progressCircle = document.querySelector('.progress-circle-fill');
+        const progressText = document.querySelector('.progress-text');
+
+        // إضافة المتغيرات الجديدة
+        const vipBtn = document.getElementById('vipBtn');
+        const vipSection = document.getElementById('vipSection');
+        const vipBackBtn = document.getElementById('vipBackBtn');
+        const matrixBg = document.getElementById('matrixBg');
+        const theEndSection = document.getElementById('theEndSection');
+        const theEndMatrixBg = document.getElementById('theEndMatrixBg');
+        const endBackBtn = document.getElementById('endBackBtn');
+        const theEndTitle = document.getElementById('theEndTitle');
+
+        let viewedCards = new Set();
+
+        // إنشاء البطاقات مع إضافة شارة الإكمال
+        SECTIONS.forEach((s, idx) => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.tabIndex = 0;
+            div.setAttribute('role', 'button');
+            div.setAttribute('aria-label', `En savoir plus sur ${s.title}`);
+            div.innerHTML = `
+                <div class="card-badge" id="badge-${idx}"></div>
+                <div class="card-title">${s.title}</div>
+                <div class="card-excerpt">${s.excerpt}</div>
+            `;
+            div.addEventListener('click', () => openModal(idx));
+            div.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openModal(idx);
+                }
+            });
+            cardsGrid.appendChild(div);
+        });
+
+        const startBtn = document.getElementById('startBtn');
+        const board = document.getElementById('board');
+
+        // إخفاء النص التمهيدي عند الضغط على زر البدء
+        startBtn.addEventListener('click', () => {
+            board.style.display = 'grid';
+            startBtn.style.display = 'none';
+
+            // إخفاء النص التمهيدي
+            const leadText = document.querySelector('.lead');
+            if (leadText) {
+                leadText.style.opacity = '0';
+                leadText.style.transform = 'translateY(-20px)';
+                leadText.style.transition = 'all 0.5s ease';
+
+                setTimeout(() => {
+                    leadText.style.display = 'none';
+                }, 500);
+            }
+
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((c, i) => {
+                setTimeout(() => {
+                    c.classList.add('show');
+                    updateProgress((i + 1) / cards.length * 100);
+                }, i * 200);
+            });
+
+            board.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // الانتقال إلى قسم الشروحات المتقدمة
+        nextSectionBtn.addEventListener('click', () => {
+            board.style.display = 'none';
+            advancedSection.style.display = 'block';
+            advancedSection.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // الانتقال إلى المقال الشامل
+        nextToArticleBtn.addEventListener('click', () => {
+            advancedSection.style.display = 'none';
+            comprehensiveArticle.style.display = 'block';
+            comprehensiveArticle.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // الانتقال إلى صفحة الملخص
+        nextToSummaryBtn.addEventListener('click', () => {
+            comprehensiveArticle.style.display = 'none';
+            summarySection.style.display = 'block';
+            summarySection.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // الانتقال إلى صفحة التقييم
+        geometricHeart.addEventListener('click', () => {
+            summarySection.style.display = 'none';
+            feedbackSection.style.display = 'block';
+            feedbackSection.scrollIntoView({
+                behavior: 'smooth'
+            });
+
+            // إخفاء جملة "اضغط على القلب" عند النقر على القلب
+            if (heartInstruction) {
+                heartInstruction.style.opacity = '0';
+                heartInstruction.style.transform = 'translateY(20px) scale(0.8)';
+
+                setTimeout(() => {
+                    heartInstruction.style.display = 'none';
+                }, 500);
+            }
+        });
+
+        // العودة إلى الصفحة الرئيسية من الشروحات المتقدمة
+        backBtn.addEventListener('click', () => {
+            advancedSection.style.display = 'none';
+            board.style.display = 'grid';
+            board.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // العودة إلى الشروحات المتقدمة من المقال الشامل
+        backFromArticleBtn.addEventListener('click', () => {
+            comprehensiveArticle.style.display = 'none';
+            advancedSection.style.display = 'block';
+            advancedSection.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // العودة إلى المقال الشامل من صفحة الملخص
+        backFromSummaryBtn.addEventListener('click', () => {
+            summarySection.style.display = 'none';
+            comprehensiveArticle.style.display = 'block';
+            comprehensiveArticle.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // العودة إلى صفحة الملخص من صفحة التقييم
+        backFromFeedbackBtn.addEventListener('click', () => {
+            feedbackSection.style.display = 'none';
+            summarySection.style.display = 'block';
+            summarySection.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // تفعيل زر "نعم" في صفحة التقييم
+        yesBtn.addEventListener('click', () => {
+            document.getElementById('initialQuestion').style.display = 'none';
+            document.getElementById('initialButtons').style.display = 'none';
+            ratingSection.style.display = 'block';
+        });
+
+        // تحسين هروب زر "لا" مع تجنب الـ lag
+        let escapeAttempts = 0;
+        const maxEscapeAttempts = 10;
+
+        noBtn.addEventListener('mouseover', function() {
+            if (escapeAttempts >= maxEscapeAttempts) return;
+
+            escapeAttempts++;
+            const maxX = window.innerWidth - noBtn.offsetWidth - 50;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 50;
+
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+            this.style.transition = 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.5)';
+            this.style.position = 'fixed';
+            this.style.left = `${randomX}px`;
+            this.style.top = `${randomY}px`;
+            this.style.zIndex = '1000';
+        });
+
+        noBtn.addEventListener('click', function() {
+            if (escapeAttempts >= maxEscapeAttempts) return;
+
+            escapeAttempts++;
+            const maxX = window.innerWidth - noBtn.offsetWidth - 50;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 50;
+
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+            this.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.5)';
+            this.style.left = `${randomX}px`;
+            this.style.top = `${randomY}px`;
+
+            // إضافة تأثير اهتزاز خفيف
+            this.style.animation = 'shake 0.5s ease-in-out';
+            setTimeout(() => {
+                this.style.animation = '';
+            }, 500);
+
+            // بعد محاولات هروب كثيرة، إظهار رسالة
+            if (escapeAttempts >= maxEscapeAttempts) {
+                setTimeout(() => {
+                    alert("D'accord, d'accord ! Je reste tranquille maintenant. 😅");
+                }, 300);
+            }
+        });
+
+        // تفعيل إرسال التقييم
+        submitRating.addEventListener('click', () => {
+            const rating = ratingInput.value;
+            if (rating && rating >= 1 && rating <= 10) {
+                ratingSection.style.display = 'none';
+                thankYouMessage.style.display = 'block';
+
+                // إظهار زر VIP بعد 4 ثواني
+                showVipButton();
+
+                // تأثير إضافي عند إظهار رسالة الشكر
+                setTimeout(() => {
+                    thankYouMessage.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        thankYouMessage.style.transform = 'scale(1)';
+                    }, 300);
+                }, 100);
+
+                // إضافة تأثير انفجار الإيموجيات
+                createEmojiExplosion();
+            } else {
+                alert('Veuillez entrer une note valide entre 1 et 10');
+            }
+        });
+
+        const modalBack = document.getElementById('modalBack');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+        const closeModal = document.getElementById('closeModal');
+
+        function openModal(idx) {
+            const s = SECTIONS[idx];
+            modalTitle.textContent = s.title;
+            modalText.textContent = '';
+            modalBack.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            const modalEl = document.getElementById('modal');
+            setTimeout(() => modalEl.classList.add('show'), 10);
+
+            setTimeout(() => {
+                typeWriter(s.detail, modalText, 10);
+            }, 200);
+
+            viewedCards.add(idx);
+            const badge = document.getElementById(`badge-${idx}`);
+            badge.classList.add('visible');
+
+            checkCompletion();
+        }
+
+        // تأثير الكتابة الآلية للنص
+        function typeWriter(text, element, speed) {
+            let i = 0;
+            element.textContent = '';
+
+            function typing() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(typing, speed);
+                }
+            }
+
+            typing();
+        }
+
+        function checkCompletion() {
+            if (viewedCards.size === SECTIONS.length) {
+                completionMessage.style.display = 'block';
+                nextSectionBtn.style.display = 'block';
+
+                celebrateCompletion();
+            }
+
+            const progressPercent = (viewedCards.size / SECTIONS.length) * 100;
+            const circumference = 157;
+            const offset = circumference - (progressPercent / 100) * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            progressText.textContent = `${Math.round(progressPercent)}%`;
+        }
+
+        // تأثير احتفالي عند إكمال جميع البطاقات
+        function celebrateCompletion() {
+            const colors = ['#00C6FF', '#6B00B6', '#FF3FAF', '#D4AF37'];
+            const completionElement = document.getElementById('completionMessage');
+
+            let colorIndex = 0;
+            const colorInterval = setInterval(() => {
+                completionElement.style.borderColor = colors[colorIndex];
+                completionElement.style.boxShadow = `0 0 20px ${colors[colorIndex]}`;
+                colorIndex = (colorIndex + 1) % colors.length;
+            }, 500);
+
+            setTimeout(() => {
+                clearInterval(colorInterval);
+                completionElement.style.borderColor = 'rgba(255, 63, 175, 0.3)';
+                completionElement.style.boxShadow = '0 0 5px rgba(255, 63, 175, 0.5)';
+            }, 5000);
+        }
+
+        function updateProgress(percent) {
+            progressBar.style.width = Math.min(percent, 100) + '%';
+        }
+
+        closeModal.addEventListener('click', () => {
+            modalBack.style.display = 'none';
+            document.body.style.overflow = '';
+            document.getElementById('modal').classList.remove('show');
+        });
+
+        modalBack.addEventListener('click', (e) => {
+            if (e.target === modalBack) {
+                modalBack.style.display = 'none';
+                document.body.style.overflow = '';
+                document.getElementById('modal').classList.remove('show');
+            }
+        });
+
+        // التحكم في المودال باستخدام لوحة المفاتيح
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalBack.style.display === 'flex') {
+                modalBack.style.display = 'none';
+                document.body.style.overflow = '';
+                document.getElementById('modal').classList.remove('show');
+            }
+        });
+
+        // إنشاء تأثير Matrix خفيف
+        function createMatrixEffect() {
+            const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const columns = Math.floor(window.innerWidth / 15);
+
+            for (let i = 0; i < columns; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = `${i * 15}px`;
+
+                // عدد عشوائي من الأحرف في العمود
+                const charCount = Math.floor(Math.random() * 20) + 15;
+
+                for (let j = 0; j < charCount; j++) {
+                    const char = document.createElement('div');
+                    char.className = 'matrix-char';
+                    char.textContent = chars.charAt(Math.floor(Math.random() * chars.length));
+                    column.appendChild(char);
+                }
+
+                // توقيت عشوائي للعمود
+                column.style.animationDuration = `${Math.random() * 20 + 10}s`;
+                column.style.animationDelay = `${Math.random() * 5}s`;
+
+                matrixBg.appendChild(column);
+            }
+        }
+
+        // إنشاء تأثير Matrix لقسم النهاية
+        function createTheEndMatrixEffect() {
+            const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const columns = Math.floor(window.innerWidth / 12); // زيادة الكثافة
+
+            for (let i = 0; i < columns; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = `${i * 12}px`;
+
+                // عدد أكبر من الأحرف في العمود
+                const charCount = Math.floor(Math.random() * 25) + 20;
+
+                for (let j = 0; j < charCount; j++) {
+                    const char = document.createElement('div');
+                    char.className = 'matrix-char';
+                    char.textContent = chars.charAt(Math.floor(Math.random() * chars.length));
+                    column.appendChild(char);
+                }
+
+                // توقيت أسرع للعمود
+                column.style.animationDuration = `${Math.random() * 15 + 5}s`;
+                column.style.animationDelay = `${Math.random() * 3}s`;
+
+                theEndMatrixBg.appendChild(column);
+            }
+        }
+
+        // إنشاء جسيمات DNA
+        function createDnaParticles() {
+            const container = document.getElementById('dnaParticlesContainer');
+            const particleCount = window.innerWidth <= 768 ? 20 : 35;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('dna-particle');
+
+                const size = Math.random() * 6 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                particle.style.opacity = `${Math.random() * 0.7 + 0.3}`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+
+                container.appendChild(particle);
+            }
+        }
+
+        // إنشاء الرسم البياني المحسن
+        function createBarChart() {
+            const barChart = document.getElementById('barChart');
+            const maxValue = Math.max(...chartData.map(item => item.value));
+
+            chartData.forEach((item, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+
+                if (window.innerWidth <= 768) {
+                    bar.style.height = '30px';
+                    bar.style.width = `${(item.value / maxValue) * 100}%`;
+                } else {
+                    bar.style.height = `${(item.value / maxValue) * 100}%`;
+                }
+
+                bar.style.animationDelay = `${index * 0.2}s`;
+
+                const value = document.createElement('div');
+                value.className = 'bar-value';
+                value.textContent = `${item.value}%`;
+
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = item.label;
+
+                bar.appendChild(value);
+                bar.appendChild(label);
+                barChart.appendChild(bar);
+
+                bar.addEventListener('mouseover', () => {
+                    bar.style.background = `linear-gradient(to top, ${getColor(index)}, var(--secondary))`;
+                });
+
+                bar.addEventListener('mouseout', () => {
+                    bar.style.background = `linear-gradient(to top, var(--accent), var(--secondary))`;
+                });
+            });
+        }
+
+        // دالة للحصول على لون مختلف لكل عمود
+        function getColor(index) {
+            const colors = [
+                'var(--accent)',
+                'var(--secondary)',
+                'var(--tertiary)',
+                'var(--gold)',
+                '#ef4444'
+            ];
+            return colors[index % colors.length];
+        }
+
+        // إنشاء تفاعلية الدائرة النسبية
+        function setupPieInteractivity() {
+            const pieChart = document.getElementById('pieChart');
+            const legendItems = document.querySelectorAll('.legend-item');
+
+            const explanation = document.createElement('div');
+            explanation.className = 'pie-explanation';
+            pieChart.parentNode.appendChild(explanation);
+
+            legendItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const data = pieData[index];
+
+                    legendItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const angle = (index * 90) + 45;
+                    const radian = angle * (Math.PI / 180);
+
+                    const pieRect = pieChart.getBoundingClientRect();
+                    const centerX = pieRect.left + pieRect.width / 2;
+                    const centerY = pieRect.top + pieRect.height / 2;
+                    const radius = pieRect.width / 2;
+
+                    const textX = centerX + Math.cos(radian) * (radius + 80);
+                    const textY = centerY + Math.sin(radian) * (radius + 80);
+
+                    explanation.textContent = data.description;
+                    explanation.style.left = `${textX}px`;
+                    explanation.style.top = `${textY}px`;
+                    explanation.style.opacity = '1';
+
+                    const containerRect = pieChart.parentNode.getBoundingClientRect();
+                    explanation.style.left = `${textX - containerRect.left}px`;
+                    explanation.style.top = `${textY - containerRect.top}px`;
+                });
+            });
+
+            pieChart.addEventListener('click', function(e) {
+                const rect = pieChart.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                const clickX = e.clientX - centerX;
+                const clickY = e.clientY - centerY;
+                let angle = Math.atan2(clickY, clickX) * (180 / Math.PI);
+
+                angle = (angle + 90 + 360) % 360;
+
+                const segmentIndex = Math.floor(angle / 90);
+                const data = pieData[segmentIndex];
+
+                legendItems.forEach((item, index) => {
+                    if (index === segmentIndex) {
+                        item.classList.add('active');
+
+                        const segmentAngle = (index * 90) + 45;
+                        const segmentRadian = segmentAngle * (Math.PI / 180);
+
+                        const textX = centerX + Math.cos(segmentRadian) * (rect.width / 2 + 80);
+                        const textY = centerY + Math.sin(segmentRadian) * (rect.height / 2 + 80);
+
+                        explanation.textContent = data.description;
+                        explanation.style.left = `${textX}px`;
+                        explanation.style.top = `${textY}px`;
+                        explanation.style.opacity = '1';
+
+                        const containerRect = pieChart.parentNode.getBoundingClientRect();
+                        explanation.style.left = `${textX - containerRect.left}px`;
+                        explanation.style.top = `${textY - containerRect.top}px`;
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!pieChart.contains(e.target) && !Array.from(legendItems).some(item => item.contains(e.target))) {
+                    explanation.style.opacity = '0';
+                    legendItems.forEach(item => item.classList.remove('active'));
+                }
+            });
+        }
+
+        // إضافة تأثيرات إضافية لصفحة النهاية
+        function addTheEndAnimations() {
+            const signatureText = document.querySelector('.signature-text');
+            const signatureSubtext = document.querySelector('.signature-subtext');
+            const sourceItems = document.querySelectorAll('.source-item');
+
+            // إعادة تعيين الأنماط للتأثيرات
+            theEndTitle.style.opacity = '0';
+            theEndTitle.style.transform = 'translateY(50px)';
+            signatureText.style.opacity = '0';
+            signatureText.style.transform = 'translateY(30px)';
+            signatureSubtext.style.opacity = '0';
+
+            sourceItems.forEach(item => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+            });
+
+            // تأثيرات ظهور متتالية
+            setTimeout(() => {
+                theEndTitle.style.transition = 'all 1s ease-out';
+                theEndTitle.style.opacity = '1';
+                theEndTitle.style.transform = 'translateY(0)';
+            }, 500);
+
+            setTimeout(() => {
+                sourceItems.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.style.transition = 'all 0.6s ease-out';
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, index * 200);
+                });
+            }, 1500);
+
+            setTimeout(() => {
+                signatureText.style.transition = 'all 1s ease-out';
+                signatureText.style.opacity = '1';
+                signatureText.style.transform = 'translateY(0)';
+
+                setTimeout(() => {
+                    signatureSubtext.style.transition = 'all 0.8s ease-out';
+                    signatureSubtext.style.opacity = '1';
+                }, 500);
+            }, 3000);
+        }
+
+        // إظهار زر VIP بعد 4 ثواني من ظهور رسالة الشكر
+        function showVipButton() {
+            setTimeout(() => {
+                vipBtn.style.display = 'block';
+                vipBtn.style.animation = 'pulse-vip 2s infinite, dropFade 0.5s forwards';
+            }, 4000);
+        }
+
+        // الانتقال إلى قسم VIP
+        vipBtn.addEventListener('click', () => {
+            feedbackSection.style.display = 'none';
+            vipSection.style.display = 'block';
+            vipSection.scrollIntoView({
+                behavior: 'smooth'
+            });
+
+            // إنشاء تأثيرات VIP
+            createMatrixEffect();
+
+            // بدء المؤقت للانتقال إلى صفحة النهاية
+            startVipTimer();
+        });
+
+        // الانتقال إلى قسم النهاية بعد مرور 35 ثانية
+        function startVipTimer() {
+            setTimeout(() => {
+                vipSection.style.display = 'none';
+                theEndSection.style.display = 'flex';
+                theEndSection.scrollIntoView({
+                    behavior: 'smooth'
+                });
+
+                // إنشاء تأثيرات قسم النهاية
+                createTheEndMatrixEffect();
+
+                // إضافة تأثيرات الظهور المتتالية
+                addTheEndAnimations();
+            }, 35000); // 35 ثانية
+        }
+
+        // العودة من قسم VIP إلى صفحة التقييم
+        vipBackBtn.addEventListener('click', () => {
+            vipSection.style.display = 'none';
+            feedbackSection.style.display = 'block';
+            feedbackSection.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // العودة من قسم النهاية إلى البداية
+        endBackBtn.addEventListener('click', () => {
+            theEndSection.style.display = 'none';
+            board.style.display = 'grid';
+            board.scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // إضافة الروابط للمصادر والتوقيع
+        function addLinksToSourcesAndSignature() {
+            // إضافة الروابط للمصادر
+            const sourceItems = document.querySelectorAll('.source-item');
+            sourceItems.forEach(item => {
+                const url = item.getAttribute('data-url');
+                if (url) {
+                    item.addEventListener('click', () => {
+                        window.open(url, '_blank');
+                    });
+                }
+            });
+
+            // إضافة الرابط للتوقيع
+            const signature = document.querySelector('.signature');
+            const signatureUrl = signature.getAttribute('data-url');
+            if (signatureUrl) {
+                signature.addEventListener('click', () => {
+                    window.open(signatureUrl, '_blank');
+                });
+            }
+        }
+
+        // إنشاء تأثير انفجار الإيموجيات
+        function createEmojiExplosion() {
+            const emojis = ['🤍', '🌷', '💖', '✨', '🌸', '💫'];
+            const explosionContainer = document.createElement('div');
+            explosionContainer.className = 'emoji-explosion';
+            document.body.appendChild(explosionContainer);
+
+            for (let i = 0; i < 30; i++) {
+                const emoji = document.createElement('div');
+                emoji.className = 'emoji-particle';
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+                // وضع عشوائي
+                emoji.style.left = `${Math.random() * 100}%`;
+                emoji.style.top = `${Math.random() * 100}%`;
+
+                // تأخير عشوائي
+                emoji.style.animationDelay = `${Math.random() * 1.5}s`;
+
+                explosionContainer.appendChild(emoji);
+            }
+
+            // إزالة العنصر بعد انتهاء الأنيميشن
+            setTimeout(() => {
+                explosionContainer.remove();
+            }, 3000);
+        }
+
+        // تهيئة جميع التأثيرات عند التحميل
+        window.addEventListener('load', () => {
+            startBtn.style.animation = 'pulse 2s infinite, dropFade 1s forwards 0.6s';
+            createMatrixEffect();
+            createBarChart();
+            setupPieInteractivity();
+            createDnaParticles();
+            addLinksToSourcesAndSignature();
+        });
+
+        // تحديث شريط التقدم عند التمرير
+        window.addEventListener('scroll', () => {
+            const winHeight = window.innerHeight;
+            const docHeight = document.documentElement.scrollHeight;
+            const scrollTop = window.pageYOffset;
+            const scrollPercent = (scrollTop / (docHeight - winHeight)) * 100;
+            updateProgress(scrollPercent);
+        });
+
+        // تحديث تأثير Matrix عند تغيير حجم النافذة
+        window.addEventListener('resize', () => {
+            // إزالة الأعمدة القديمة
+            while (matrixBg.firstChild) {
+                matrixBg.removeChild(matrixBg.firstChild);
+            }
+            // إعادة إنشاء تأثير Matrix
+            createMatrixEffect();
+
+            // إزالة الأعمدة القديمة لقسم النهاية
+            while (theEndMatrixBg.firstChild) {
+                theEndMatrixBg.removeChild(theEndMatrixBg.firstChild);
+            }
+            // إعادة إنشاء تأثير Matrix لقسم النهاية
+            createTheEndMatrixEffect();
+
+            // إزالة جسيمات DNA القديمة
+            while (dnaParticlesContainer.firstChild) {
+                dnaParticlesContainer.removeChild(dnaParticlesContainer.firstChild);
+            }
+            // إعادة إنشاء جسيمات DNA
+            createDnaParticles();
+        });
+    </script>
+<script src="enhanced-bundle.js" defer></script>
+</body>
+
+</html>
